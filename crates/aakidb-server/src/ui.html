@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>aakiDB — Forensic Vector Database Studio</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #121826;
+    --panel2: #182133;
+    --border: #26324a;
+    --text: #e6edf7;
+    --muted: #8fa1bd;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --red: #fb7185;
+    --yellow: #fbbf24;
+    --purple: #c084fc;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 0.2px;
+  }
+  .brand span.badge {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    font-family: var(--mono);
+  }
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+  .pill {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .pill b { color: var(--text); }
+  .pill.ok b { color: var(--green); }
+  .auth-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .auth-box input {
+    width: 210px;
+    padding: 5px 9px;
+    font-size: 0.8rem;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  nav button {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid transparent;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+    transition: all 0.15s;
+  }
+  nav button:hover { color: var(--text); background: var(--panel2); }
+  nav button.active {
+    color: var(--accent);
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+  main {
+    max-width: 1240px;
+    margin: 20px auto;
+    padding: 0 20px 48px;
+  }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 10px 0 4px;
+  }
+  input, textarea, select {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+  }
+  .row > div { flex: 1; min-width: 120px; }
+  .btn {
+    background: var(--accent);
+    color: #06131f;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 15px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.secondary {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn.danger { background: var(--red); color: #1f060c; }
+  .btn.warn { background: var(--yellow); color: #1f1604; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  th { color: var(--muted); font-weight: 600; background: var(--panel2); }
+  .tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .tag.green { background: rgba(52, 211, 153, 0.16); color: var(--green); }
+  .tag.red { background: rgba(251, 113, 133, 0.16); color: var(--red); }
+  .tag.yellow { background: rgba(251, 191, 36, 0.16); color: var(--yellow); }
+  .tag.purple { background: rgba(192, 132, 252, 0.16); color: var(--purple); }
+  .tag.cyan { background: rgba(56, 189, 248, 0.16); color: var(--accent); }
+  pre {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: #cbd5e1;
+  }
+  .toast {
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 0.84rem;
+    font-family: var(--mono);
+  }
+  .toast.ok { background: rgba(52, 211, 153, 0.12); border: 1px solid var(--green); color: var(--green); }
+  .toast.err { background: rgba(251, 113, 133, 0.12); border: 1px solid var(--red); color: var(--red); }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .checkbox-row input { width: auto; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>aakiDB</span>
+    <span class="badge">FORENSIC STUDIO</span>
+  </div>
+  <div class="status-bar">
+    <span class="pill ok">Status: <b id="st-status">...</b></span>
+    <span class="pill">MVCC: <b id="st-ver">v0</b></span>
+    <span class="pill">Nodes: <b id="st-nodes">0</b></span>
+    <span class="pill">Metric: <b id="st-metric">-</b></span>
+    <span class="pill">AEAD: <b id="st-enc">-</b></span>
+    <div class="auth-box">
+      <input id="api-key" type="password" placeholder="Bearer API Key (optional)" />
+      <button class="btn secondary" style="margin-top:0;padding:5px 10px" onclick="refreshHealth()">Refresh</button>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('tab-ingest', this)">1. Ingest &amp; Mutate</button>
+  <button onclick="showTab('tab-query', this)">2. Query &amp; Replay</button>
+  <button onclick="showTab('tab-diff', this)">3. Forensic Diff</button>
+  <button onclick="showTab('tab-audit', this)">4. Recall Audit &amp; Explain</button>
+  <button onclick="showTab('tab-history', this)">5. Integrity, History &amp; Metrics</button>
+</nav>
+
+<main>
+  <!-- TAB 1: INGEST -->
+  <section id="tab-ingest" class="tab active">
+    <div class="grid">
+      <div class="card">
+        <h2>
+          Ingest / Upsert Vectors
+          <span style="display:flex;gap:6px">
+            <button class="btn secondary" style="margin:0;padding:5px 10px;font-size:0.76rem" onclick="loadSampleCorpus()">Load RAG v1</button>
+            <button class="btn warn" style="margin:0;padding:5px 10px;font-size:0.76rem" onclick="loadDriftCorpus()">Inject Model Drift v2</button>
+          </span>
+        </h2>
+        <div class="row">
+          <div><label>Model Name</label><input id="ing-model" value="text-embedding-3-small" /></div>
+          <div><label>Model Version</label><input id="ing-ver" value="v1" /></div>
+        </div>
+        <label>Items JSON Array (<code>[{ "doc_id", "vector", "metadata" }]</code>)</label>
+        <textarea id="ing-items">[
+  {"doc_id": "refund_policy", "vector": [0.99, 0.10, 0.0, 0.0], "metadata": {"title": "30-Day Refund Policy"}},
+  {"doc_id": "billing_faq",   "vector": [0.85, 0.52, 0.0, 0.0], "metadata": {"title": "Billing FAQ"}},
+  {"doc_id": "support_hours", "vector": [0.60, 0.80, 0.0, 0.0], "metadata": {"title": "Support Hours"}},
+  {"doc_id": "office_map",    "vector": [0.00, 0.00, 1.0, 0.0], "metadata": {"title": "Office Map"}}
+]</textarea>
+        <button class="btn" onclick="doIngest()">Upsert Vectors</button>
+        <div id="ing-out"></div>
+      </div>
+
+      <div class="card">
+        <h2>Tombstone Delete Document (MVCC)</h2>
+        <p style="font-size:0.84rem;color:var(--muted);margin-top:0">
+          Logically deletes a document at a new MVCC version. Historical snapshots remain intact for time-travel replay.
+        </p>
+        <label>Document ID</label>
+        <input id="del-doc" placeholder="billing_faq" value="billing_faq" />
+        <button class="btn danger" onclick="doDelete()">Delete Document</button>
+        <div id="del-out"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: QUERY & REPLAY -->
+  <section id="tab-query" class="tab">
+    <div class="grid">
+      <div class="card">
+        <h2>Execute &amp; Record HNSW Query</h2>
+        <label>Query Vector (JSON float array)</label>
+        <input id="q-vec" value="[1.0, 0.0, 0.0, 0.0]" />
+        <div class="row">
+          <div><label>Top K</label><input id="q-k" type="number" value="3" /></div>
+          <div><label>ef_search</label><input id="q-ef" type="number" value="32" /></div>
+          <div>
+            <label>Metric</label>
+            <select id="q-metric">
+              <option value="">(default)</option>
+              <option value="cosine">cosine</option>
+              <option value="l2">l2</option>
+              <option value="dot">dot</option>
+            </select>
+          </div>
+          <div><label>At Version (optional)</label><input id="q-ver" type="number" placeholder="latest" /></div>
+        </div>
+        <label>Query Label / Prompt Text (optional)</label>
+        <input id="q-label" value="How do I request a refund?" />
+        <label class="checkbox-row">
+          <input id="q-redact" type="checkbox" /> Redact query label/PII before persisting to history
+        </label>
+        <button class="btn" onclick="doQuery()">Run &amp; Record Query</button>
+        <div id="q-out"></div>
+      </div>
+
+      <div class="card">
+        <h2>Time-Travel Replay</h2>
+        <label>Recorded Query ID</label>
+        <input id="rep-qid" placeholder="Auto-filled after running a query" />
+        <div class="row">
+          <div><label>At Version (blank = latest)</label><input id="rep-ver" type="number" placeholder="e.g. 4" /></div>
+          <div><label>ef_search override</label><input id="rep-ef" type="number" placeholder="optional" /></div>
+          <div><label>Top K override</label><input id="rep-k" type="number" placeholder="optional" /></div>
+        </div>
+        <button class="btn" onclick="doReplay()">Replay Query</button>
+        <div id="rep-out"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: DIFF -->
+  <section id="tab-diff" class="tab">
+    <div class="card">
+      <h2>Retrieval Diff &amp; Root-Cause Attribution</h2>
+      <div class="row">
+        <div style="flex:2"><label>Recorded Query ID</label><input id="diff-qid" placeholder="UUID of recorded query" /></div>
+        <div><label>From Version</label><input id="diff-from" type="number" value="4" /></div>
+        <div><label>To Version</label><input id="diff-to" type="number" value="7" /></div>
+      </div>
+      <button class="btn" onclick="doDiff()">Compare Versions</button>
+      <div id="diff-out"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: AUDIT & EXPLAIN -->
+  <section id="tab-audit" class="tab">
+    <div class="card">
+      <h2>Recall@K Auditor (HNSW vs. Exact) &amp; Retrieval Explainer</h2>
+      <div class="row">
+        <div style="flex:2"><label>Recorded Query ID</label><input id="aud-qid" placeholder="UUID of recorded query" /></div>
+      </div>
+      <button class="btn" onclick="doAuditAndExplain()">Run Audit &amp; Explain</button>
+      <div id="aud-out"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: INTEGRITY, HISTORY & METRICS -->
+  <section id="tab-history" class="tab">
+    <div class="card">
+      <h2>Tamper-Evident SHA-256 Chain &amp; BLAKE3 Verification</h2>
+      <button class="btn" onclick="doVerify()">Verify Database Integrity</button>
+      <div id="ver-out"></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h2>MVCC Version History <button class="btn secondary" style="margin:0;padding:4px 10px;font-size:0.75rem" onclick="loadHistory()">Reload</button></h2>
+        <div id="hist-versions"></div>
+      </div>
+      <div class="card">
+        <h2>Recorded Queries <button class="btn secondary" style="margin:0;padding:4px 10px;font-size:0.75rem" onclick="loadHistory()">Reload</button></h2>
+        <div id="hist-queries"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Live Prometheus Metrics (<code>/metrics</code>) <button class="btn secondary" style="margin:0;padding:4px 10px;font-size:0.75rem" onclick="loadMetrics()">Reload</button></h2>
+      <pre id="metrics-out">Click Reload to fetch /metrics</pre>
+    </div>
+  </section>
+</main>
+
+<script>
+function headers() {
+  const h = { 'Content-Type': 'application/json' };
+  const key = document.getElementById('api-key').value.trim();
+  if (key) h['Authorization'] = 'Bearer ' + key;
+  return h;
+}
+
+async function api(method, url, body) {
+  const opts = { method, headers: headers() };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  const text = await res.text();
+  let data;
+  try { data = JSON.parse(text); } catch { data = text; }
+  if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status + ': ' + text));
+  return data;
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'tab-history') { loadHistory(); loadMetrics(); }
+}
+
+function setLastQueryId(qid) {
+  ['rep-qid', 'diff-qid', 'aud-qid'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = qid;
+  });
+}
+
+async function refreshHealth() {
+  try {
+    const h = await api('GET', '/health');
+    document.getElementById('st-status').textContent = h.status;
+    document.getElementById('st-ver').textContent = 'v' + h.current_mvcc_version;
+    document.getElementById('st-nodes').textContent = h.hnsw_node_count;
+    document.getElementById('st-metric').textContent = h.default_metric;
+    document.getElementById('st-enc').textContent = h.encryption_enabled ? 'ON' : 'OFF';
+    document.getElementById('diff-to').value = h.current_mvcc_version;
+  } catch (e) {
+    document.getElementById('st-status').textContent = 'ERR';
+  }
+}
+
+function loadSampleCorpus() {
+  document.getElementById('ing-model').value = 'text-embedding-3-small';
+  document.getElementById('ing-ver').value = 'v1';
+  document.getElementById('ing-items').value = JSON.stringify([
+    { doc_id: 'refund_policy', vector: [0.99, 0.10, 0.0, 0.0], metadata: { title: '30-Day Refund Policy' } },
+    { doc_id: 'billing_faq',   vector: [0.85, 0.52, 0.0, 0.0], metadata: { title: 'Billing FAQ' } },
+    { doc_id: 'support_hours', vector: [0.60, 0.80, 0.0, 0.0], metadata: { title: 'Support Hours' } },
+    { doc_id: 'office_map',    vector: [0.00, 0.00, 1.0, 0.0], metadata: { title: 'Office Map' } }
+  ], null, 2);
+}
+
+function loadDriftCorpus() {
+  document.getElementById('ing-model').value = 'text-embedding-3-small';
+  document.getElementById('ing-ver').value = 'v2';
+  document.getElementById('ing-items').value = JSON.stringify([
+    { doc_id: 'refund_policy', vector: [-0.80, 0.20, 0.55, 0.0], metadata: { title: 'Refund Policy (drifted v2)' } },
+    { doc_id: 'promo_banner',  vector: [0.96, 0.28, 0.00, 0.0], metadata: { title: 'Promo Banner' } }
+  ], null, 2);
+}
+
+async function doIngest() {
+  const out = document.getElementById('ing-out');
+  try {
+    const items = JSON.parse(document.getElementById('ing-items').value);
+    const receipts = await api('POST', '/v1/vectors', {
+      model_name: document.getElementById('ing-model').value,
+      model_version: document.getElementById('ing-ver').value,
+      items
+    });
+    const warns = receipts.flatMap(r => r.warnings || []);
+    out.innerHTML = `<div class="toast ok">Committed ${receipts.length} record(s) up to v${receipts[receipts.length-1].version_id}. Drift warnings: ${warns.length}</div>`
+      + (warns.length ? `<pre>${JSON.stringify(warns, null, 2)}</pre>` : '');
+    refreshHealth();
+  } catch (e) {
+    out.innerHTML = `<div class="toast err">${e.message}</div>`;
+  }
+}
+
+async function doDelete() {
+  const out = document.getElementById('del-out');
+  try {
+    const docId = document.getElementById('del-doc').value.trim();
+    const r = await api('DELETE', '/v1/vectors/' + encodeURIComponent(docId));
+    out.innerHTML = `<div class="toast ok">Tombstoned '${r.doc_id}' at v${r.version_id}</div>`;
+    refreshHealth();
+  } catch (e) {
+    out.innerHTML = `<div class="toast err">${e.message}</div>`;
+  }
+}
+
+function renderHitsTable(hits, stats) {
+  let rows = hits.map(h => `<tr><td>#${h.rank}</td><td><b>${h.doc_id}</b></td><td>${h.distance.toFixed(6)}</td><td>${h.internal_id}</td></tr>`).join('');
+  return `<table><thead><tr><th>Rank</th><th>Doc ID</th><th>Distance</th><th>Internal ID</th></tr></thead><tbody>${rows}</tbody></table>
+    <div style="margin-top:8px;font-family:var(--mono);font-size:0.78rem;color:var(--muted)">
+      hops=${stats.hops} | dist_calcs=${stats.distance_computations} | evaluated=${stats.candidates_evaluated} | mvcc_bridges=${stats.invisible_nodes_traversed} | ${stats.elapsed_micros} µs
+    </div>`;
+}
+
+async function doQuery() {
+  const out = document.getElementById('q-out');
+  try {
+    const body = {
+      vector: JSON.parse(document.getElementById('q-vec').value),
+      k: Number(document.getElementById('q-k').value),
+      ef_search: Number(document.getElementById('q-ef').value),
+      label: document.getElementById('q-label').value || null,
+      redact_metadata: document.getElementById('q-redact').checked
+    };
+    const m = document.getElementById('q-metric').value;
+    if (m) body.metric = m;
+    const v = document.getElementById('q-ver').value;
+    if (v) body.at_version = Number(v);
+
+    const rec = await api('POST', '/v1/query', body);
+    setLastQueryId(rec.query_id);
+    document.getElementById('diff-from').value = rec.index_version;
+    out.innerHTML = `<div class="toast ok">Query ID: <b>${rec.query_id}</b> (v${rec.index_version}, redacted=${rec.redacted})</div>`
+      + renderHitsTable(rec.hits, rec.stats);
+  } catch (e) {
+    out.innerHTML = `<div class="toast err">${e.message}</div>`;
+  }
+}
+
+async function doReplay() {
+  const out = document.getElementById('rep-out');
+  try {
+    const qid = document.getElementById('rep-qid').value.trim();
+    const body = {};
+    const v = document.getElementById('rep-ver').value;
+    const ef = document.getElementById('rep-ef').value;
+    const k = document.getElementById('rep-k').value;
+    if (v) body.at_version = Number(v);
+    if (ef) body.ef_search = Number(ef);
+    if (k) body.k = Number(k);
+    const rep = await api('POST', '/v1/replay/' + encodeURIComponent(qid), body);
+    const warns = (rep.warnings || []).map(w => `<div class="toast err">${w}</div>`).join('');
+    out.innerHTML = `<div class="toast ok">Replayed at v${rep.replayed_version} (original v${rep.original_version})</div>`
+      + warns + renderHitsTable(rep.hits, rep.stats);
+  } catch (e) {
+    out.innerHTML = `<div class="toast err">${e.message}</div>`;
+  }
+}
+
+function formatCause(c) {
+  if (typeof c === 'string') return `<span class="tag cyan">${c}</span>`;
+  const k = Object.keys(c)[0];
+  const v = c[k];
+  if (k === 'EmbeddingModelChanged') return `<span class="tag purple">MODEL DRIFT ${v.from_model} → ${v.to_model} (v${v.at_version})</span>`;
+  if (k === 'DocumentUpdated') return `<span class="tag yellow">UPDATED (v${v.at_version})</span>`;
+  if (k === 'DocumentDeleted') return `<span class="tag red">DELETED (v${v.at_version})</span>`;
+  if (k === 'DocumentInserted') return `<span class="tag green">INSERTED (v${v.at_version})</span>`;
+  if (k === 'HnswApproximationMiss') return `<span class="tag red">HNSW MISS (exact #${v.exact_rank})</span>`;
+  return `<span class="tag cyan">${k}</span>`;
+}
+
+async function doDiff() {
+  const out = document.getElementById('diff-out');
+  try {
+    const qid = document.getElementById('diff-qid').value.trim();
+    const fromV = document.getElementById('diff-from').value;
+    const toV = document.getElementById('diff-to').value;
+    const d = await api('GET', `/v1/diff/${encodeURIComponent(qid)}?from_version=${fromV}&to_version=${toV}`);
+    const rows = d.entries.map(e => {
+      let badge = '<span class="tag cyan">=</span>';
+      if (e.rank_change === 'New') badge = '<span class="tag cyan">NEW</span>';
+      else if (e.rank_change === 'Dropped') badge = '<span class="tag red">DROPPED</span>';
+      else if (e.rank_change.Promoted) badge = `<span class="tag green">+${e.rank_change.Promoted}</span>`;
+      else if (e.rank_change.Demoted) badge = `<span class="tag red">-${e.rank_change.Demoted}</span>`;
+      const fr = e.from_rank ? '#' + e.from_rank : '—';
+      const tr = e.to_rank ? '#' + e.to_rank : '—';
+      const dd = e.distance_delta != null ? (e.distance_delta >= 0 ? '+' : '') + e.distance_delta.toFixed(4) : '—';
+      const causes = (e.root_causes || []).map(formatCause).join(' ') || '<span style="color:var(--muted)">unchanged</span>';
+      return `<tr><td>${badge}</td><td><b>${e.doc_id}</b></td><td>${fr} → ${tr}</td><td>${dd}</td><td>${causes}</td></tr>`;
+    }).join('');
+    out.innerHTML = `<div class="toast ok">v${d.from_version} → v${d.to_version} | Top-K Overlap: <b>${(d.overlap_ratio * 100).toFixed(1)}%</b></div>
+      <table><thead><tr><th>Delta</th><th>Doc ID</th><th>Rank</th><th>Dist Δ</th><th>Root Cause Attribution</th></tr></thead><tbody>${rows}</tbody></table>`;
+  } catch (e) {
+    out.innerHTML = `<div class="toast err">${e.message}</div>`;
+  }
+}
+
+async function doAuditAndExplain() {
+  const out = document.getElementById('aud-out');
+  try {
+    const qid = document.getElementById('aud-qid').value.trim();
+    const [aud, exp] = await Promise.all([
+      api('GET', '/v1/audit/' + encodeURIComponent(qid)),
+      api('GET', '/v1/explain/' + encodeURIComponent(qid))
+    ]);
+    const rows = exp.explanation.hits.map(h =>
+      `<tr><td>#${h.rank}</td><td><b>${h.doc_id}</b></td><td>${h.distance.toFixed(6)}</td><td>${h.margin_to_next != null ? '+' + h.margin_to_next.toFixed(6) : '—'}</td><td>${h.model || '—'}</td><td>${h.vector_hash_prefix || '—'}</td></tr>`
+    ).join('');
+    const anomalies = exp.anomalies.length
+      ? exp.anomalies.map(a => `<div class="toast err">[${a.severity}] ${a.message}</div>`).join('')
+      : `<div class="toast ok">✓ No anomalies detected.</div>`;
+    out.innerHTML = `
+      <div class="toast ok">Recall@${aud.k}: <b>${(aud.recall_at_k * 100).toFixed(1)}%</b> | Precision@${aud.k}: <b>${(aud.precision_at_k * 100).toFixed(1)}%</b> | Missed by HNSW: <b>${aud.missed_by_hnsw.length}</b></div>
+      <table><thead><tr><th>Rank</th><th>Doc ID</th><th>Distance</th><th>Margin → Next</th><th>Model</th><th>BLAKE3</th></tr></thead><tbody>${rows}</tbody></table>
+      ${anomalies}`;
+  } catch (e) {
+    out.innerHTML = `<div class="toast err">${e.message}</div>`;
+  }
+}
+
+async function doVerify() {
+  const out = document.getElementById('ver-out');
+  try {
+    const v = await api('GET', '/v1/verify');
+    if (v.valid) {
+      out.innerHTML = `<div class="toast ok">✓ INTEGRITY VERIFIED — ${v.versions_checked} MVCC versions &amp; ${v.records_checked} vectors intact. Chain Head: ${v.chain_head_hash.slice(0, 16)}...</div>`;
+    } else {
+      out.innerHTML = `<div class="toast err">✗ TAMPERING DETECTED: ${v.violations.join('; ')}</div>`;
+    }
+  } catch (e) {
+    out.innerHTML = `<div class="toast err">${e.message}</div>`;
+  }
+}
+
+async function loadHistory() {
+  try {
+    const [vers, qs] = await Promise.all([
+      api('GET', '/v1/history/versions'),
+      api('GET', '/v1/history/queries')
+    ]);
+    document.getElementById('hist-versions').innerHTML = vers.length
+      ? `<table><thead><tr><th>Ver</th><th>Op</th><th>Doc ID</th><th>Model</th></tr></thead><tbody>` +
+        vers.map(e => `<tr><td>v${e.version_id}</td><td>${e.op}</td><td>${e.doc_id}</td><td>${e.model_name ? e.model_name + ':' + e.model_version : '—'}</td></tr>`).join('') +
+        `</tbody></table>`
+      : '<p style="color:var(--muted)">No mutations yet.</p>';
+    document.getElementById('hist-queries').innerHTML = qs.length
+      ? `<table><thead><tr><th>Query ID</th><th>Ver</th><th>Label</th></tr></thead><tbody>` +
+        qs.map(q => `<tr style="cursor:pointer" onclick="setLastQueryId('${q.query_id}')"><td><code>${q.query_id.slice(0, 13)}...</code></td><td>v${q.index_version}</td><td>${q.redacted ? '[REDACTED]' : (q.label || '—')}</td></tr>`).join('') +
+        `</tbody></table>`
+      : '<p style="color:var(--muted)">No recorded queries yet.</p>';
+  } catch (e) {
+    document.getElementById('hist-versions').innerHTML = `<div class="toast err">${e.message}</div>`;
+  }
+}
+
+async function loadMetrics() {
+  try {
+    const m = await api('GET', '/metrics');
+    document.getElementById('metrics-out').textContent = m;
+  } catch (e) {
+    document.getElementById('metrics-out').textContent = e.message;
+  }
+}
+
+refreshHealth();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+[package]
+name = "aakidb-forensics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Query recorder, replay, retrieval diff, recall auditor, explainer, and anomaly detector for aakiDB"
+
+[dependencies]
+aakidb-core.workspace = true
+chrono.workspace = true
+redb.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+rand.workspace = true
+tempfile.workspace = true

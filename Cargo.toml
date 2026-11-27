@@ -1,0 +1,62 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/aakidb-core",
+    "crates/aakidb-forensics",
+    "crates/aakidb-cli",
+    "crates/aakidb-server",
+]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.78"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/aakidb/aakidb"
+homepage = "https://github.com/aakidb/aakidb"
+authors = ["aakiDB Contributors"]
+keywords = ["vector-database", "hnsw", "rag", "forensics", "mvcc"]
+categories = ["database-implementations", "science", "command-line-utilities"]
+
+[workspace.dependencies]
+aakidb-core = { path = "crates/aakidb-core", version = "0.2.0" }
+aakidb-forensics = { path = "crates/aakidb-forensics", version = "0.2.0" }
+
+# Pure-Rust core & crypto dependencies (zero OpenSSL / C++ dependencies)
+argon2 = "0.5"
+blake3 = { version = "1.5", features = ["pure"] }
+chacha20poly1305 = "0.10"
+chrono = { version = "0.4", features = ["serde"] }
+hex = "0.4"
+redb = "2.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+subtle = "2.6"
+thiserror = "2.0"
+tracing = "0.1"
+uuid = { version = "1.11", features = ["v4", "serde"] }
+wide = "0.7"
+zeroize = { version = "1.8", features = ["derive"] }
+
+# Async & Server (Pure-Rust TLS via rustls)
+axum = "0.8"
+axum-server = { version = "0.7", features = ["tls-rustls"] }
+tokio = { version = "1.43", features = ["full"] }
+
+# CLI
+clap = { version = "4.5", features = ["derive"] }
+colored = "3.0"
+comfy-table = "7.1"
+
+# Dev / Testing / Benchmarks
+criterion = { version = "0.5", features = ["html_reports"] }
+rand = "0.8"
+tempfile = "3.15"
+
+# Profile used by cargo-dist for optimized cross-platform release binaries
+[profile.dist]
+inherits = "release"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

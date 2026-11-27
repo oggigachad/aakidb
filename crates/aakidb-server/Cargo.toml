@@ -1,0 +1,37 @@
+[package]
+name = "aakidb-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Async Axum REST API server for aakiDB with RBAC auth, rate limiting, and pure-Rust TLS"
+
+[lib]
+name = "aakidb_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "aakidb-server"
+path = "src/main.rs"
+
+[dependencies]
+aakidb-core.workspace = true
+aakidb-forensics.workspace = true
+argon2.workspace = true
+axum.workspace = true
+axum-server.workspace = true
+clap = { version = "4.5", features = ["derive", "env"] }
+colored.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"

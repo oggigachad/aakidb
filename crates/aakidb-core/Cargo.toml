@@ -1,0 +1,31 @@
+[package]
+name = "aakidb-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Core MVCC-versioned vector database engine, SIMD distance metrics, AEAD encryption, and redb persistence for aakiDB"
+
+[dependencies]
+blake3.workspace = true
+chacha20poly1305.workspace = true
+chrono.workspace = true
+hex.workspace = true
+rand.workspace = true
+redb.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+wide.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+tempfile.workspace = true
+
+[[bench]]
+name = "hnsw_vs_exact"
+harness = false

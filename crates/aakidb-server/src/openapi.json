@@ -1,0 +1,70 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "aakiDB Forensic Vector Database API",
+    "version": "0.1.0",
+    "description": "MVCC time-traveling vector database with query recording, replay, retrieval diffing, recall auditing, and anomaly detection."
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health and database state",
+        "responses": { "200": { "description": "Database status and current MVCC version" } }
+      }
+    },
+    "/v1/vectors": {
+      "post": {
+        "summary": "Ingest or update one or more vectors with embedding model provenance",
+        "responses": { "200": { "description": "Array of MutationReceipts with MVCC versions and drift warnings" } }
+      }
+    },
+    "/v1/vectors/{doc_id}": {
+      "delete": {
+        "summary": "Logically delete (tombstone) a document at a new MVCC version",
+        "responses": { "200": { "description": "MutationReceipt for tombstone" } }
+      }
+    },
+    "/v1/query": {
+      "post": {
+        "summary": "Execute an MVCC-filtered HNSW search and persist a RecordedQuery",
+        "responses": { "200": { "description": "RecordedQuery with query_id, hits, and traversal stats" } }
+      }
+    },
+    "/v1/replay/{query_id}": {
+      "post": {
+        "summary": "Replay a recorded query against any historical or current MVCC version",
+        "responses": { "200": { "description": "ReplayResult with hits, stats, and drift warnings" } }
+      }
+    },
+    "/v1/diff/{query_id}": {
+      "get": {
+        "summary": "Diff a recorded query between from_version and to_version with root-cause attribution",
+        "responses": { "200": { "description": "RetrievalDiffReport" } }
+      }
+    },
+    "/v1/audit/{query_id}": {
+      "get": {
+        "summary": "Audit HNSW Recall@K against exact brute-force search at the query's MVCC version",
+        "responses": { "200": { "description": "RecallAuditReport" } }
+      }
+    },
+    "/v1/explain/{query_id}": {
+      "get": {
+        "summary": "Explain rank distance margins, provenance, traversal stats, and detected anomalies",
+        "responses": { "200": { "description": "Explanation and anomalies list" } }
+      }
+    },
+    "/v1/history/versions": {
+      "get": {
+        "summary": "List MVCC version mutation audit log",
+        "responses": { "200": { "description": "Array of VersionLogEntry" } }
+      }
+    },
+    "/v1/history/queries": {
+      "get": {
+        "summary": "List recorded queries in chronological order",
+        "responses": { "200": { "description": "Array of RecordedQuery" } }
+      }
+    }
+  }
+}
